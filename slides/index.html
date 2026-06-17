@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>진짜 사람 찾기 밸런스게임</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07090d;
+        --panel: rgba(10, 14, 22, 0.78);
+        --panel-strong: rgba(12, 18, 28, 0.9);
+        --line: rgba(255, 255, 255, 0.14);
+        --text: #f5f7fb;
+        --muted: #b9c0cf;
+        --accent: #ffd166;
+        --accent-soft: rgba(255, 209, 102, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, "Pretendard", "Noto Sans KR", sans-serif;
+      }
+
+      body {
+        position: relative;
+      }
+
+      .deck {
+        display: flex;
+        width: 600vw;
+        height: 100vh;
+        transition: transform 420ms ease;
+      }
+
+      .slide {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        isolation: isolate;
+        background: #05070a;
+      }
+
+      .slide::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(5, 7, 10, 0.28) 0%, rgba(5, 7, 10, 0.72) 100%),
+          linear-gradient(120deg, rgba(4, 8, 15, 0.96) 0%, rgba(4, 8, 15, 0.56) 52%, rgba(4, 8, 15, 0.82) 100%);
+        z-index: -1;
+      }
+
+      .slide.has-image::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: var(--bg-image);
+        background-size: cover;
+        background-position: center;
+        opacity: 0.36;
+        z-index: -2;
+        transform: scale(1.02);
+      }
+
+      .content {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: 28px;
+        width: min(1160px, calc(100vw - 72px));
+        height: 100%;
+        margin: 0 auto;
+        padding: 34px 0 40px;
+      }
+
+      .topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        color: var(--muted);
+        font-size: 15px;
+        letter-spacing: 0;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .brand-mark {
+        width: 10px;
+        height: 10px;
+        background: var(--accent);
+      }
+
+      .main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+        gap: 28px;
+        align-items: stretch;
+        min-height: 0;
+      }
+
+      .main.single {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+      }
+
+      .kicker {
+        margin-bottom: 18px;
+        color: var(--accent);
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        font-size: clamp(40px, 5.4vw, 78px);
+        line-height: 1.04;
+        font-weight: 800;
+      }
+
+      .copy p {
+        margin: 22px 0 0;
+        max-width: 760px;
+        color: var(--muted);
+        font-size: clamp(19px, 2vw, 28px);
+        line-height: 1.52;
+      }
+
+      .panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+        min-width: 0;
+        min-height: 0;
+        padding: 24px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        backdrop-filter: blur(12px);
+      }
+
+      .panel h3,
+      .panel h4 {
+        margin: 0;
+        font-size: 18px;
+        color: var(--text);
+      }
+
+      .panel p,
+      .panel li,
+      .panel a {
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.55;
+      }
+
+      .panel strong,
+      .panel .strong {
+        color: var(--text);
+      }
+
+      .quote {
+        padding-left: 18px;
+        border-left: 3px solid var(--accent);
+        color: var(--text);
+        font-size: 20px;
+        line-height: 1.6;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .chip {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        font-size: 15px;
+      }
+
+      .list {
+        display: grid;
+        gap: 14px;
+        margin: 22px 0 0;
+      }
+
+      .list-item {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+      }
+
+      .list-num {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--line);
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      .visual {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        min-height: 0;
+      }
+
+      .visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border: 1px solid var(--line);
+      }
+
+      .chat-stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .chat {
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.035);
+      }
+
+      .chat .name {
+        color: var(--accent);
+        font-weight: 700;
+        margin-bottom: 8px;
+        font-size: 15px;
+      }
+
+      .chat .text {
+        color: var(--text);
+        font-size: 18px;
+        line-height: 1.45;
+      }
+
+      .footer {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .page {
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .nav {
+        position: fixed;
+        right: 28px;
+        bottom: 28px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 10;
+      }
+
+      .nav button {
+        width: 54px;
+        height: 54px;
+        border: 1px solid var(--line);
+        background: var(--panel-strong);
+        color: var(--text);
+        font-size: 22px;
+        cursor: pointer;
+      }
+
+      .nav button:hover {
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+
+      .dots {
+        position: fixed;
+        left: 28px;
+        bottom: 34px;
+        display: flex;
+        gap: 8px;
+        z-index: 10;
+      }
+
+      .dot {
+        width: 28px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .dot.active {
+        background: var(--accent);
+      }
+
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 58px;
+        padding: 0 22px;
+        margin-top: 26px;
+        border: 1px solid rgba(255, 209, 102, 0.42);
+        background: var(--accent);
+        color: #16120a;
+        font-size: 19px;
+        font-weight: 800;
+        text-decoration: none;
+      }
+
+      .cta:hover {
+        filter: brightness(1.03);
+      }
+
+      .url {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      @media (max-width: 980px) {
+        .content {
+          width: min(100vw - 32px, 100%);
+          padding: 20px 0 26px;
+          gap: 18px;
+        }
+
+        .main,
+        .main.single {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .panel {
+          padding: 18px;
+        }
+
+        .topline {
+          font-size: 13px;
+        }
+
+        .copy p,
+        .panel p,
+        .panel li,
+        .panel a,
+        .quote,
+        .chat .text {
+          font-size: 16px;
+        }
+
+        .nav {
+          right: 14px;
+          bottom: 14px;
+        }
+
+        .dots {
+          left: 14px;
+          bottom: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="deck" id="deck">
+      <section class="slide has-image" style="--bg-image: url('./assets/meeting-room.png')">
+        <div class="content">
+          <div class="topline">
+            <div class="brand"><span class="brand-mark"></span><span>진짜 사람 찾기 밸런스게임</span></div>
+            <div>Hackathon Pitch Deck</div>
+          </div>
+          <div class="main">
+            <div class="copy">
+              <div class="kicker">01</div>
+              <h1>AI는 우리 생활에<br />너무 가까워졌다.</h1>
+              <p>
+                문서 정리, 코드 작성, 회의 요약, 답장 초안까지.<br />
+                어느 순간부터 우리는 AI를 특별한 기술이 아니라,<br />
+                그냥 일상적인 협업 상대처럼 쓰고 있었습니다.
+              </p>
+            </div>
+            <aside class="panel">
+              <h3>출발점</h3>
+              <div class="quote">AI 얘기를 하다가, 문득 “이제 진짜 사람처럼 섞이면 얼마나 구분할 수 있을까?”가 궁금해졌습니다.</div>
+              <div class="chips">
+                <div class="chip">일상 속 AI</div>
+                <div class="chip">협업 도구</div>
+                <div class="chip">자연스러운 대화</div>
+              </div>
+            </aside>
+          </div>
+          <div class="footer">
+            <div class="hint">화살표 키 또는 버튼으로 이동</div>
+            <div class="page">1 / 6</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="content">
+          <div class="topline">
+            <div class="brand"><span class="brand-mark"></span><span>Observation</span></div>
+            <div>AI 흔적이 흐려진 순간</div>
+          </div>
+          <div class="main">
+            <div class="copy">
+              <div class="kicker">02</div>
+              <h2>이제는 누가 한 일인지<br />구분하기도 어려워졌다.</h2>
+              <div class="list">
+                <div class="list-item">
+                  <div class="list-num">1</div>
+                  <div>
+                    <strong>문체가 닮아간다</strong><br />
+                    AI가 사람이 자주 쓰는 말투를 빠르게 흡수합니다.
+                  </div>
+                </div>
+                <div class="list-item">
+                  <div class="list-num">2</div>
+                  <div>
+                    <strong>작업 결과가 자연스럽다</strong><br />
+                    요약, 회신, 아이디어 초안이 이제는 너무 매끈합니다.
+                  </div>
+                </div>
+                <div class="list-item">
+                  <div class="list-num">3</div>
+                  <div>
+                    <strong>우리도 AI를 닮는다</strong><br />
+                    사람도 점점 더 빠르고 정제된 방식으로 말하려 합니다.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <aside class="panel">
+              <h3>그래서 생긴 질문</h3>
+              <p>
+                우리는 AI를 매일 쓰고 있지만,<br />
+                정작 AI의 말투와 사람의 말투를 얼마나 구분할 수 있을까요?
+              </p>
+              <div class="quote">생각보다, 자신 없었습니다.</div>
+            </aside>
+          </div>
+          <div class="footer">
+            <div class="hint">“AI 티 난다”는 말, 이제 기준이 흐려졌습니다.</div>
+            <div class="page">2 / 6</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="content">
+          <div class="topline">
+            <div class="brand"><span class="brand-mark"></span><span>Question</span></div>
+            <div>재밌는 가설</div>
+          </div>
+          <div class="main">
+            <div class="copy">
+              <div class="kicker">03</div>
+              <h2>그럼 우리는<br />AI를 얼마나 잘 알고 있을까?</h2>
+              <p>
+                모델 이름은 많이 알지만,<br />
+                실제 대화 속 감정선, 타이밍, 애매함까지 구분하는 건 또 다른 문제였습니다.
+              </p>
+            </div>
+            <aside class="panel">
+              <h3>가볍게 시작한 상상</h3>
+              <p>
+                “딱딱한 테스트보다, 사람들이 웃으면서 해볼 수 있는 방식이면 어떨까?”
+              </p>
+              <div class="chips">
+                <div class="chip">재미</div>
+                <div class="chip">관찰</div>
+                <div class="chip">심리전</div>
+                <div class="chip">대화형 경험</div>
+              </div>
+              <p class="strong">AI를 분석하는 게 아니라, AI와 뒤섞여 놀아보자는 쪽으로 방향이 바뀌었습니다.</p>
+            </aside>
+          </div>
+          <div class="footer">
+            <div class="hint">기술 소개보다 체감이 먼저 오는 방식</div>
+            <div class="page">3 / 6</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide has-image" style="--bg-image: url('./assets/balance-game.png')">
+        <div class="content">
+          <div class="topline">
+            <div class="brand"><span class="brand-mark"></span><span>Hypothesis Test</span></div>
+            <div>실험은 채팅방에서</div>
+          </div>
+          <div class="main">
+            <div class="copy">
+              <div class="kicker">04</div>
+              <h2>우리 대화 속에서<br />AI와 사람을 구분할 수 있을까? ㅋㅋ</h2>
+              <p>
+                진지한 발표보다, 다 같이 떠들면서 의심하는 쪽이 더 재밌다고 느꼈습니다.<br />
+                그래서 주제를 무겁지 않게 바꾸고, 밸런스게임 안에서 실험하게 만들었습니다.
+              </p>
+            </div>
+            <div class="panel">
+              <h3>채팅에서 벌어지는 일</h3>
+              <div class="chat-stack">
+                <div class="chat">
+                  <div class="name">영수</div>
+                  <div class="text">이건 허락해주면 나 밤에 잠 안 올 듯</div>
+                </div>
+                <div class="chat">
+                  <div class="name">영자</div>
+                  <div class="text">아니 근데 또 막상 말리면 더 찝찝할 것 같기도 해</div>
+                </div>
+                <div class="chat">
+                  <div class="name">광수</div>
+                  <div class="text">지금 누가 사람인지보다 누가 제일 티 안 나는지가 더 궁금함 ㅋㅋ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="footer">
+            <div class="hint">관전 포인트: 말투, 타이밍, 어색한 진심</div>
+            <div class="page">4 / 6</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="content">
+          <div class="topline">
+            <div class="brand"><span class="brand-mark"></span><span>Concept</span></div>
+            <div>본격 게임 설명</div>
+          </div>
+          <div class="main">
+            <div class="copy">
+              <div class="kicker">05</div>
+              <h2>본격.<br />AI는 사람처럼, 사람은 AI처럼.</h2>
+              <p>
+                여러 참가자 중 대부분은 AI이고, 진짜 사람은 소수입니다.<br />
+                사람은 최대한 AI처럼 안 들키게 말하고, 나머지는 누가 사람인지 찾아야 합니다.
+              </p>
+            </div>
+            <aside class="panel">
+              <h3>게임 요약</h3>
+              <div class="list">
+                <div class="list-item">
+                  <div class="list-num">A</div>
+                  <div>밸런스게임 주제를 받고 실시간 채팅 시작</div>
+                </div>
+                <div class="list-item">
+                  <div class="list-num">B</div>
+                  <div>AI는 각자 다른 페르소나로 자연스럽게 끼어듦</div>
+                </div>
+                <div class="list-item">
+                  <div class="list-num">C</div>
+                  <div>2분 후 투표로 “진짜 사람”을 추리</div>
+                </div>
+              </div>
+              <p class="strong">AI를 맞히는 게임이 아니라, 사람을 찾아내는 게임으로 비틀었습니다.</p>
+            </aside>
+          </div>
+          <div class="footer">
+            <div class="hint">AI 이해도를 테스트하는 동시에, 플레이 자체가 웃깁니다.</div>
+            <div class="page">5 / 6</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide has-image" style="--bg-image: url('./assets/balance-game.png')">
+        <div class="content">
+          <div class="topline">
+            <div class="brand"><span class="brand-mark"></span><span>Demo</span></div>
+            <div>직접 해보기</div>
+          </div>
+          <div class="main single">
+            <div class="copy">
+              <div class="kicker">06</div>
+              <h2>한번 해보시죠.</h2>
+              <p>
+                AI에 대해 고민하다가, 생각보다 재밌는 아이디어가 떠올라서 바로 구현해봤습니다.<br />
+                발표보다 직접 한 판 해보는 쪽이 더 빠르게 이해됩니다.
+              </p>
+              <a class="cta" href="http://kayjay-game.iptime.org" target="_blank" rel="noreferrer">
+                게임해보기
+              </a>
+              <div class="url">http://kayjay-game.iptime.org</div>
+            </div>
+          </div>
+          <div class="footer">
+            <div class="hint">배포 예정 주소 기준으로 링크를 넣어뒀습니다.</div>
+            <div class="page">6 / 6</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="dots" id="dots" aria-label="slide dots"></div>
+    <div class="nav">
+      <button type="button" id="prev" aria-label="previous slide">‹</button>
+      <button type="button" id="next" aria-label="next slide">›</button>
+    </div>
+
+    <script>
+      const deck = document.getElementById("deck");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const dots = document.getElementById("dots");
+      const prevButton = document.getElementById("prev");
+      const nextButton = document.getElementById("next");
+      let current = 0;
+
+      slides.forEach((_, index) => {
+        const dot = document.createElement("button");
+        dot.className = "dot";
+        dot.type = "button";
+        dot.setAttribute("aria-label", `slide ${index + 1}`);
+        dot.addEventListener("click", () => goTo(index));
+        dots.appendChild(dot);
+      });
+
+      function render() {
+        deck.style.transform = `translateX(-${current * 100}vw)`;
+        Array.from(dots.children).forEach((dot, index) => {
+          dot.classList.toggle("active", index === current);
+        });
+      }
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        render();
+      }
+
+      prevButton.addEventListener("click", () => goTo(current - 1));
+      nextButton.addEventListener("click", () => goTo(current + 1));
+
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") {
+          event.preventDefault();
+          goTo(current + 1);
+        }
+        if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          goTo(current - 1);
+        }
+      });
+
+      let touchStartX = 0;
+      window.addEventListener("touchstart", (event) => {
+        touchStartX = event.changedTouches[0].clientX;
+      }, { passive: true });
+
+      window.addEventListener("touchend", (event) => {
+        const delta = event.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(delta) < 40) return;
+        if (delta < 0) goTo(current + 1);
+        else goTo(current - 1);
+      }, { passive: true });
+
+      render();
+    </script>
+  </body>
+</html>

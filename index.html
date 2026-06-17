@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>진짜 사람 찾기 밸런스게임</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="stage" aria-label="진짜 사람 찾기 밸런스게임">
+        <div class="ambient" aria-hidden="true">
+          <div class="hero-image"></div>
+          <div class="grid"></div>
+        </div>
+
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Find the Human: Balance Game</p>
+            <h1>진짜 사람 찾기</h1>
+          </div>
+          <div class="scoreboard-mini" id="scoreboardMini" aria-label="Top 5 score ranking"></div>
+          <div class="phase-pill" id="phasePill">Setup</div>
+        </header>
+
+        <section class="setup-view" id="setupView">
+          <div class="setup-main">
+            <div class="intro-panel">
+              <p class="intro-kicker">AI들 사이에 사람이 숨어 있다</p>
+              <h2>대부분은 AI, 진짜 유저는 몇 명뿐입니다.</h2>
+              <p>
+                연애, 친구, 썸 같은 가벼운 주제로 서로 선택과 이유를 말합니다.
+                AI들이 사람처럼 떠드는 사이에서 실제 유저를 찾아보세요.
+              </p>
+            </div>
+
+            <form class="setup-card" id="setupForm">
+              <div class="connection-panel">
+                <label id="nameField">
+                  내 이름
+                  <input id="nameInput" type="text" maxlength="16" />
+                </label>
+                <button class="secondary-action" id="connectButton" type="button">접속</button>
+                <button class="secondary-action hidden" id="editNameButton" type="button">닉네임 변경</button>
+                <button class="primary-action" id="readyButton" type="button">레디</button>
+                <p class="socket-status" id="socketStatus">연결 대기 중</p>
+              </div>
+
+              <label class="hidden">
+                밸런스 질문
+                <select id="topicSelect" class="hidden"></select>
+              </label>
+
+              <label class="hidden">
+                참가자 이름
+                <textarea id="playerInput" rows="4">지민, 서윤, 민재, 하린, 도윤</textarea>
+              </label>
+
+              <div class="range-row hidden">
+                <label for="aiCount">실제 유저 수</label>
+                <input id="aiCount" type="range" min="1" max="3" value="1" />
+                <strong id="aiCountValue">1</strong>
+              </div>
+
+              <button class="primary-action hidden" type="submit">게임 시작</button>
+            </form>
+
+            <div class="lobby-panel">
+              <h2>대기실</h2>
+              <p id="lobbyStatus">아직 진행 중인 게임이 없습니다.</p>
+              <div class="online-list" id="onlineList"></div>
+              <div class="lobby-chat">
+                <div class="lobby-chat-log" id="lobbyChatLog"></div>
+                <div class="lobby-composer">
+                  <input id="lobbyMessageInput" type="text" placeholder="전체 채팅" />
+                  <button id="sendLobbyMessage" type="button">전송</button>
+                </div>
+              </div>
+              <section class="result-view hidden" id="resultView">
+                <div class="result-header">
+                  <p class="eyebrow">Result</p>
+                  <div>
+                    <h2 id="resultTitle"></h2>
+                    <div class="score-summary" id="scoreSummary"></div>
+                  </div>
+                  <button class="secondary-action" id="restartButton" type="button">다시 하기</button>
+                </div>
+                <div class="result-grid" id="resultGrid"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="game-view hidden" id="gameView">
+          <aside class="sidebar">
+            <div class="topic-box">
+              <p>오늘의 밸런스</p>
+              <h2 id="topicTitle"></h2>
+            </div>
+            <div class="timer-box">
+              <span id="timerLabel">02:00</span>
+              <button class="icon-button" id="toggleTimer" type="button" title="타이머 시작/정지">▶</button>
+            </div>
+            <div class="players-list" id="playersList"></div>
+          </aside>
+
+          <section class="game-panel">
+            <div class="chat-log" id="chatLog" aria-live="polite"></div>
+            <div class="composer">
+              <select id="speakerSelect" aria-label="발언자 선택"></select>
+              <input id="messageInput" type="text" placeholder="선택과 이유를 말해보세요" />
+              <button id="sendMessage" type="button">전송</button>
+            </div>
+          </section>
+
+          <aside class="vote-panel">
+            <h2>누가 진짜 사람일까?</h2>
+            <p id="voteHint">투표 시간이 되면 사람 같은 이름을 선택하세요.</p>
+            <div class="vote-options" id="voteOptions"></div>
+            <button class="primary-action" id="revealButton" type="button">정체 공개</button>
+          </aside>
+        </section>
+
+      </section>
+    </main>
+
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
